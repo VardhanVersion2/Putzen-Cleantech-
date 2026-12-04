@@ -1,0 +1,53 @@
+# Putzen Cleantech
+
+Marketing site, catalogue and SpaceScan planning tool for Putzen Cleantech (Lucknow).
+Built with Next.js 16 (App Router), Tailwind CSS and the Vercel AI SDK.
+
+## Run locally
+
+```bash
+npm install --legacy-peer-deps
+cp .env.example .env.local   # optional, but needed for AI + premium voice
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+The site works without any keys:
+
+- The assistant answers from a built-in catalogue matcher (`lib/local-answer.ts`).
+- Voice input uses the browser's SpeechRecognition API.
+- Voice output uses the browser's speech synthesis.
+
+## Better voice and AI (optional)
+
+Add these to `.env.local` and restart the dev server:
+
+| Variable | What it enables |
+| --- | --- |
+| `SARVAM_API_KEY` | Natural Hinglish text-to-speech (Bulbul v4 Flash) and server speech-to-text (Saaras v4 codemix). |
+| `AI_GATEWAY_API_KEY` | Real AI replies from `/api/agent`. On Vercel, OIDC can authenticate instead. |
+| `AGENT_MODEL` | Override the default gateway model. |
+
+Voice pipeline:
+
+1. The browser records/recognises speech where possible (fastest).
+2. If browser recognition is unavailable or blocked, audio goes to `/api/stt`.
+3. Replies go to `/api/tts`; Roman Hinglish is transliterated to Devanagari first so the Hindi speaker pronounces it naturally.
+4. If Sarvam is not configured or fails, the browser voice is used as a fallback.
+
+## Useful commands
+
+```bash
+npm run build        # production build
+npx tsc --noEmit     # type check (the build skips types)
+```
+
+## Main pieces
+
+- `components/concierge.tsx` — floating voice/text assistant.
+- `components/spacescan.tsx` — room/floor planner, autosave and PDF report.
+- `components/camera-measure.tsx` — photo-based approximate room measuring.
+- `components/space-consultant.tsx` — SpaceScan conversation.
+- `lib/use-voice.ts` — speech recognition + speech playback with fallbacks.
+- `app/api/{agent,tts,stt}/route.ts` — server routes for AI, speech and transcription.
