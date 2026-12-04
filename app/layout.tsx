@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { EnquiryProvider } from '@/components/enquiry-context'
 import { Concierge } from '@/components/concierge'
 import { LoadingScreen } from '@/components/loading-screen'
+import { WelcomeEnquiry } from '@/components/welcome-enquiry'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const jakarta = Plus_Jakarta_Sans({
@@ -46,6 +47,7 @@ export default function RootLayout({
           <SiteHeader />
           <main id="main">{children}</main>
           <SiteFooter />
+          <WelcomeEnquiry />
           <Concierge />
         </EnquiryProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}

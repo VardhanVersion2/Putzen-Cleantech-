@@ -12,6 +12,8 @@ import { VoiceBars } from './voice-bars'
 export function Concierge() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const openRef = useRef(open)
+  openRef.current = open
   const [text, setText] = useState('')
   const [thinking, setThinking] = useState(false)
   const [voiceMode, setVoiceMode] = useState(false)
@@ -55,6 +57,7 @@ export function Concierge() {
     setThinking(true)
     try {
       const reply = await askAgent('sales', history)
+      if (!openRef.current) return
       // The link action always comes from the catalogue matcher so buttons stay accurate.
       const action = reply.action ?? localAnswer(v).action
       setMsgs((m) => [...m, { from: 'bot', text: reply.text, action }])
@@ -111,6 +114,7 @@ export function Concierge() {
             <button
               onClick={() => {
                 setOpen(false)
+                openRef.current = false
                 setVoiceMode(false)
                 voiceModeRef.current = false
                 stop()
