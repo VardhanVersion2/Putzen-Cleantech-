@@ -47,9 +47,14 @@ export default function AboutPage() {
             <h2 className="text-3xl font-semibold text-forest md:text-4xl">{site.founder.name}</h2>
             <p className="mt-1 text-muted-foreground">{site.founder.role}, Putzen Cleantech</p>
             <p className="mt-6 max-w-xl leading-relaxed text-graphite/80">
-              Pratik Maurya leads Putzen Cleantech from Lucknow. A fuller biography will be added once
-              supplied and verified; we do not publish unverified qualifications or past roles.
+              Pratik Maurya leads Putzen Cleantech, a Lucknow-based supplier of professional cleaning products and provider of
+              housekeeping and facility services. The team works with businesses to understand their site requirements and
+              recommend practical solutions for cleaner, well-maintained spaces.
             </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <BookButton className="" label="Book a Consultation" />
+              <a href="/contact" className="inline-flex items-center justify-center rounded-md border border-border px-5 py-3 text-sm font-semibold text-forest hover:bg-secondary">Contact Putzen</a>
+            </div>
           </div>
         </div>
       </section>

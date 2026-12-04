@@ -167,7 +167,7 @@ export function Concierge() {
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${voiceMode || active ? 'agent-glow bg-[#1763e6] text-white' : 'bg-secondary text-forest hover:bg-secondary/70'} disabled:opacity-50`}
               >
                 {voiceMode ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-                {voiceMode ? 'Baat band karein' : 'Voice par baat karein'}
+                {voiceMode ? 'Stop Voice Mode' : 'Voice Mode'}
               </button>
               <a href={site.agentPhoneHref} className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-deep hover:underline">
                 <Phone className="size-3.5" /> {site.agentPhone}
