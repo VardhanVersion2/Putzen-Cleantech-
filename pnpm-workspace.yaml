@@ -5,4 +5,7 @@ minimumReleaseAgeExclude:
   - next
 
 allowBuilds:
-  core-js: set this to true or false
+  core-js: true
+  onnxruntime-node: true
+  protobufjs: true
+  sharp: true
