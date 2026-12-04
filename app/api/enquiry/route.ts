@@ -46,7 +46,7 @@ async function deliverWebhook(hook: string | undefined, lead: Record<string, unk
 async function deliverEmail(lead: Record<string, unknown>, pdf?: PdfAttachment) {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM_EMAIL
-  const to = process.env.LEAD_NOTIFICATION_EMAIL || process.env.NEXT_PUBLIC_PUTZEN_EMAIL
+  const to = process.env.LEAD_NOTIFICATION_EMAIL || process.env.NEXT_PUBLIC_PUTZEN_EMAIL || 'putzencleantech@gmail.com'
   if (!apiKey || !from || !to) return { sent: false, configured: false, to: '' }
 
   const report = clean(lead.report, 9000) || clean(lead.message, 2000)

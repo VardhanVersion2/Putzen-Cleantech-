@@ -44,7 +44,7 @@ To email new enquiries and the SpaceScan PDF to the team, configure these on Ver
 | --- | --- |
 | `RESEND_API_KEY` | API key from Resend. |
 | `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend, e.g. `Putzen Cleantech <reports@example.com>`. |
-| `LEAD_NOTIFICATION_EMAIL` | Team inbox that should receive leads. Falls back to `NEXT_PUBLIC_PUTZEN_EMAIL`. |
+| `LEAD_NOTIFICATION_EMAIL` | Team inbox that should receive leads. Defaults to `putzencleantech@gmail.com` (or `NEXT_PUBLIC_PUTZEN_EMAIL` if set). |
 
 SpaceScan sends the report fields and PDF as multipart form data. PDFs must be under 4 MB. The customer's email is included in the report and set as Reply-To when valid. The app does not save enquiries itself. `ENQUIRY_WEBHOOK_URL` can additionally forward lead JSON to a CRM or automation service.
 

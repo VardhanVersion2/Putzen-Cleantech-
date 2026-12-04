@@ -2,7 +2,7 @@ const digits = (v?: string) => (v ? v.replace(/[^\d]/g, '') : '')
 
 const phone = process.env.NEXT_PUBLIC_PUTZEN_PHONE || ''
 const whatsapp = digits(process.env.NEXT_PUBLIC_PUTZEN_WHATSAPP)
-const email = process.env.NEXT_PUBLIC_PUTZEN_EMAIL || ''
+const email = process.env.NEXT_PUBLIC_PUTZEN_EMAIL || 'putzencleantech@gmail.com'
 
 export const site = {
   name: 'PUTZEN CLEANTECH',
