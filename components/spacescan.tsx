@@ -264,14 +264,21 @@ export function SpaceScan() {
       const ai = await aiSummary()
       const doc = await buildDoc(ai)
       const text = summaryText(ai)
+      const file = new File([doc.output('blob')], 'putzen-spacescan-report.pdf', { type: 'application/pdf' })
+      if (file.size > 4 * 1024 * 1024) {
+        setStatus('PDF 4 MB se badi hai. Floor plan ki chhoti image use karke dobara try karein.')
+        return
+      }
+      const form = new FormData()
+      form.set('lead', JSON.stringify({ type: 'spacescan', name: customer.name, phone: customer.phone, email: customer.email, consent: true, topic: 'SpaceScan report', message: text.slice(0, 1900), report: text }))
+      form.set('pdf', file)
       const res = await fetch('/api/enquiry', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'spacescan', name: customer.name, phone: customer.phone, email: customer.email, consent: true, topic: 'SpaceScan report', message: text.slice(0, 1900), report: text }),
+        body: form,
       })
       const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Report delivery failed.')
       const ref = data.reference ? ` Reference: ${data.reference}.` : ''
-      const file = new File([doc.output('blob')], 'putzen-cleaning-report.pdf', { type: 'application/pdf' })
       const shareText = `Putzen SpaceScan report - ${customer.name}, ${customer.phone}. Total ${total.toFixed(1)} m2, ${rooms.length} rooms.`
       let autoSent = false
       try {
@@ -282,7 +289,10 @@ export function SpaceScan() {
         const wa = await fetch('/api/whatsapp', { method: 'POST', body: fd })
         autoSent = wa.ok && (await wa.json()).sent === true
       } catch {}
-      if (autoSent) {
+      if (data.emailSent) {
+        doc.save('putzen-spacescan-report.pdf')
+        setStatus(`PDF aur poori report team ke email ${data.emailTo} par bhej di gayi hai.${autoSent ? ` WhatsApp par bhi bhej di gayi (${site.agentPhone}).` : ''}${ref}`)
+      } else if (autoSent) {
         setStatus(`Report PDF Putzen ke WhatsApp (${site.agentPhone}) par bhej di gayi hai.${ref}`)
       } else if (navigator.canShare?.({ files: [file] })) {
         try {
@@ -296,9 +306,10 @@ export function SpaceScan() {
         window.open(`https://wa.me/${site.agentPhone.replace(/\D/g, '')}?text=${encodeURIComponent(text.slice(0, 1500))}`, '_blank', 'noopener')
         setStatus(`PDF download ho gayi. WhatsApp khula hai: details bheji jayengi, PDF ko attach karke send karein (WhatsApp link se file automatically attach nahi hoti).${ref}`)
       }
-      if (!data.delivered && res.ok) setStatus((s) => `${s} Hamara notification channel abhi configure ho raha hai, isliye WhatsApp se bhejna zaroori hai.`)
-    } catch {
-      setStatus('Bhejne mein dikkat aayi. PDF download karke WhatsApp par bhejein.')
+      if (data.emailConfigured && !data.emailSent) setStatus((s) => `${s} Email deliver nahi ho saki; email settings check karke report manually bhejein.`)
+      else if (!data.delivered && !autoSent && res.ok) setStatus((s) => `${s} Email/webhook setup nahi hai, isliye report manually bhejein.`)
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Bhejne mein dikkat aayi. PDF download karke email ya WhatsApp par bhejein.')
     } finally {
       setSending(false)
     }
