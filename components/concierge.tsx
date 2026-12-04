@@ -42,7 +42,7 @@ export function Concierge() {
     }
   }, [error, voiceMode])
 
-  sendRef.current = async (value: string, spoken = false) => {
+  sendRef.current = async (value: string) => {
     const v = value.trim()
     if (!v || thinkingRef.current) return
     thinkingRef.current = true
@@ -58,14 +58,12 @@ export function Concierge() {
       // The link action always comes from the catalogue matcher so buttons stay accurate.
       const action = reply.action ?? localAnswer(v).action
       setMsgs((m) => [...m, { from: 'bot', text: reply.text, action }])
-      if (spoken || voiceModeRef.current) {
-        speak(reply.text, () => {
-          if (voiceModeRef.current && !listen()) {
-            setVoiceMode(false)
-            voiceModeRef.current = false
-          }
-        })
-      }
+      speak(reply.text, () => {
+        if (voiceModeRef.current && !listen()) {
+          setVoiceMode(false)
+          voiceModeRef.current = false
+        }
+      })
     } finally {
       thinkingRef.current = false
       setThinking(false)
