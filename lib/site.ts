@@ -23,7 +23,7 @@ export const site = {
   whatsappHref: whatsapp ? `https://wa.me/${whatsapp}` : '',
   email,
   socials: {
-    instagram: process.env.NEXT_PUBLIC_PUTZEN_INSTAGRAM || '',
+    instagram: process.env.NEXT_PUBLIC_PUTZEN_INSTAGRAM || 'https://www.instagram.com/putzencleantech/',
     linkedin: process.env.NEXT_PUBLIC_PUTZEN_LINKEDIN || '',
     facebook: process.env.NEXT_PUBLIC_PUTZEN_FACEBOOK || '',
     youtube: process.env.NEXT_PUBLIC_PUTZEN_YOUTUBE || '',
