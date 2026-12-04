@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { site } from '@/lib/site'
 
 const SEEN_KEY = 'putzen-welcome-enquiry-seen'
 
@@ -10,6 +11,7 @@ export function WelcomeEnquiry() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+  const [delivered, setDelivered] = useState(false)
 
   useEffect(() => {
     if (sessionStorage.getItem(SEEN_KEY)) return
@@ -43,6 +45,7 @@ export function WelcomeEnquiry() {
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Enquiry submit nahi ho payi. Dobara try karein.')
       setSent(true)
+      setDelivered(result.delivered === true)
       sessionStorage.setItem(SEEN_KEY, '1')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Enquiry submit nahi ho payi. Dobara try karein.')
@@ -62,7 +65,15 @@ export function WelcomeEnquiry() {
         {sent ? (
           <div className="py-6 text-center">
             <h2 id="welcome-enquiry-title" className="text-2xl font-semibold text-forest">Thank you!</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Aapki requirement mil gayi. Hamari team aapse contact karegi.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {delivered ? 'Aapki requirement Putzen team ko bhej di gayi hai.' : 'Form submit ho gaya, lekin notification abhi deliver nahi ho saki. Seedha call ya WhatsApp karein:'}
+            </p>
+            {!delivered && (
+              <div className="mt-4 flex justify-center gap-3 text-sm font-medium">
+                <a className="text-emerald-deep underline" href={site.phoneHref}>Call {site.phone}</a>
+                <a className="text-emerald-deep underline" href={site.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
+              </div>
+            )}
             <button onClick={close} className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Continue to website</button>
           </div>
         ) : (

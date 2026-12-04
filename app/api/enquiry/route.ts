@@ -6,6 +6,7 @@ export const maxDuration = 30
 const clean = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 const PDF_LIMIT = 4 * 1024 * 1024
+const GRAPH = 'https://graph.facebook.com/v21.0'
 
 type PdfAttachment = { filename: string; content: string }
 
@@ -60,6 +61,10 @@ async function deliverEmail(lead: Record<string, unknown>, pdf?: PdfAttachment) 
     `Topic: ${lead.topic || 'not provided'}`,
     lead.date ? `Date: ${lead.date}` : '',
     lead.time ? `Time: ${lead.time}` : '',
+    Array.isArray(lead.items) && lead.items.length
+      ? `Selected items: ${lead.items.map((item) => clean((item as Record<string, unknown>)?.name, 200)).filter(Boolean).join(', ')}`
+      : '',
+    `Received at: ${lead.receivedAt}`,
     '',
     'Statement, demands, and report:',
     report || 'No additional details provided.',
@@ -93,6 +98,62 @@ async function deliverEmail(lead: Record<string, unknown>, pdf?: PdfAttachment) 
   } catch (err) {
     console.error('[enquiry] Resend delivery failed:', err instanceof Error ? err.message : 'unknown error')
     return { sent: false, configured: true, to }
+  }
+}
+
+async function deliverWhatsApp(lead: Record<string, unknown>) {
+  const token = process.env.WHATSAPP_TOKEN
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID
+  const to = (process.env.WHATSAPP_TO || '919453909079').replace(/\D/g, '')
+  if (!token || !phoneId || !to) return { sent: false, configured: false }
+
+  const report = clean(lead.report, 9000) || clean(lead.message, 2000)
+  const summary = [
+    `New Putzen ${clean(lead.type, 20) || 'enquiry'}: ${clean(lead.reference, 40)}`,
+    `Name: ${clean(lead.name, 120)}`,
+    `Phone: ${clean(lead.phone, 30)}`,
+    `Email: ${clean(lead.email, 160) || 'not provided'}`,
+    `Organization: ${clean(lead.organization, 160) || 'not provided'}`,
+    `Topic: ${clean(lead.topic, 200) || 'not provided'}`,
+    lead.date ? `Date: ${clean(lead.date, 20)}` : '',
+    lead.time ? `Time: ${clean(lead.time, 20)}` : '',
+    Array.isArray(lead.items) && lead.items.length
+      ? `Selected items: ${lead.items.map((item) => clean((item as Record<string, unknown>)?.name, 200)).filter(Boolean).join(', ')}`
+      : '',
+    `Requirements/report: ${report || 'not provided'}`,
+  ].filter(Boolean).join('\n').slice(0, 3900)
+
+  const templateName = process.env.WHATSAPP_LEAD_TEMPLATE_NAME
+  const language = process.env.WHATSAPP_LEAD_TEMPLATE_LANG || 'en'
+  const message = templateName
+    ? {
+        messaging_product: 'whatsapp',
+        to,
+        type: 'template',
+        template: {
+          name: templateName,
+          language: { code: language },
+          components: [{ type: 'body', parameters: [{ type: 'text', text: summary.slice(0, 1024) }] }],
+        },
+      }
+    : { messaging_product: 'whatsapp', to, type: 'text', text: { body: summary } }
+
+  try {
+    const response = await fetch(`${GRAPH}/${phoneId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+      signal: AbortSignal.timeout(12000),
+    })
+    if (!response.ok) {
+      const result = await response.json().catch(() => null)
+      console.error('[enquiry] WhatsApp delivery rejected:', response.status, result?.error?.code)
+      return { sent: false, configured: true }
+    }
+    return { sent: true, configured: true }
+  } catch (err) {
+    console.error('[enquiry] WhatsApp delivery failed:', err instanceof Error ? err.message : 'unknown error')
+    return { sent: false, configured: true }
   }
 }
 
@@ -140,18 +201,21 @@ export async function POST(req: Request) {
     receivedAt: new Date().toISOString(),
   }
 
-  const [webhookSent, emailResult] = await Promise.all([
+  const [webhookSent, emailResult, whatsappResult] = await Promise.all([
     deliverWebhook(process.env.ENQUIRY_WEBHOOK_URL, lead),
     deliverEmail(lead, pdf),
+    deliverWhatsApp(lead),
   ])
 
   return NextResponse.json(
     {
       reference,
-      delivered: webhookSent || emailResult.sent,
+      delivered: webhookSent || emailResult.sent || whatsappResult.sent,
       webhookSent,
       emailSent: emailResult.sent,
       emailConfigured: emailResult.configured,
+      whatsappSent: whatsappResult.sent,
+      whatsappConfigured: whatsappResult.configured,
       emailTo: emailResult.sent ? emailResult.to : undefined,
     },
     { status: 202 },

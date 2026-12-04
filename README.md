@@ -46,7 +46,9 @@ To email new enquiries and the SpaceScan PDF to the team, configure these on Ver
 | `RESEND_FROM_EMAIL` | Sender address on a domain verified in Resend, e.g. `Putzen Cleantech <reports@example.com>`. |
 | `LEAD_NOTIFICATION_EMAIL` | Team inbox that should receive leads. Defaults to `putzencleantech@gmail.com` (or `NEXT_PUBLIC_PUTZEN_EMAIL` if set). |
 
-SpaceScan sends the report fields and PDF as multipart form data. PDFs must be under 4 MB. The customer's email is included in the report and set as Reply-To when valid. The app does not save enquiries itself. `ENQUIRY_WEBHOOK_URL` can additionally forward lead JSON to a CRM or automation service.
+Bookings, the welcome popup, product/service enquiries, and SpaceScan all use `/api/enquiry`. When configured, the email includes the booking fields, selected items, requirements/report, and SpaceScan PDF. SpaceScan PDFs must be under 4 MB. The customer's email is included and set as Reply-To when valid. The app does not save enquiries itself. `ENQUIRY_WEBHOOK_URL` can additionally forward lead JSON to a CRM or automation service.
+
+Lead notifications can also go to the Putzen WhatsApp number through Meta WhatsApp Cloud API. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_TO=919453909079`. For notifications outside WhatsApp's customer-service window, configure an approved template with one body placeholder using `WHATSAPP_LEAD_TEMPLATE_NAME` (and optionally `WHATSAPP_LEAD_TEMPLATE_LANG`). The public Call and WhatsApp links default to `+91 94539 09079`.
 
 ## Useful commands
 
